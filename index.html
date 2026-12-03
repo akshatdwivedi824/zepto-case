@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zepto's ₹59 Problem — Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap">
+<style>
+body { font-family: 'Inter', Arial, sans-serif; color: #1C1530; }
+section { padding: 128px 128px 160px; background: #F7F5F0; color: #1C1530; counter-increment: page; box-sizing: border-box; }
+section.dark { background: #1C1530; color: #F2EEF8; }
+section.tint { background: #ECE7F6; }
+h1 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 120px; font-weight: 600; line-height: 1.02; margin: 0; letter-spacing: -2px; }
+h2 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 64px; font-weight: 600; line-height: 1.1; margin: 0 0 48px; letter-spacing: -1px; max-width: 1560px; }
+h3 { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 600; line-height: 1.2; margin: 0 0 12px; }
+p { font-size: 32px; line-height: 1.4; margin: 0; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #5B32C7; margin: 0 0 20px; }
+.dark .eyebrow { color: #C8B6F7; }
+.lead { font-size: 32px; color: #4A4560; line-height: 1.45; }
+.dark .lead { color: #CFC6E4; }
+.small { font-size: 24px; line-height: 1.4; color: #4A4560; }
+.dark .small { color: #CFC6E4; }
+.neg { color: #B4471A; }
+.pos { color: #5B32C7; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1500px; font-size: 24px; color: #6E6880; margin: 0; }
+.dark .foot { color: #A99FC4; }
+.pg { position: absolute; right: 128px; bottom: 64px; width: 80px; text-align: right; font-size: 24px; color: #6E6880; margin: 0; }
+.dark .pg { color: #A99FC4; }
+.row { display: flex; gap: 32px; }
+.card { flex: 1; background: #FFFFFF; border-radius: 20px; padding: 36px 40px; box-sizing: border-box; }
+.tint .card { background: #F7F5F0; }
+.dark .card { background: #2A2245; }
+.card p { font-size: 28px; line-height: 1.4; color: #4A4560; }
+.dark .card p { color: #CFC6E4; }
+.card .tag { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: #5B32C7; margin: 0 0 16px; }
+.dark .card .tag { color: #C8B6F7; }
+.big { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 96px; font-weight: 600; line-height: 1; margin: 0 0 16px; letter-spacing: -2px; }
+.stat p.cap { font-size: 26px; color: #4A4560; line-height: 1.35; }
+.callout { background: #1C1530; color: #F2EEF8; border-radius: 20px; padding: 32px 40px; }
+.callout p { color: #F2EEF8; font-size: 30px; }
+.accentbar { border-left: 8px solid #5B32C7; padding-left: 32px; }
+table { font-size: 28px; color: #1C1530; width: 100%; }
+th { text-align: left; color: #5B32C7; }
+tr.hl { background: #ECE7F6; }
+/* Motion: "light coming on". Elements rise out of the dark, blurred and dim, then sharpen. */
+.eyebrow { animation: lightup 600ms cubic-bezier(.2,.7,.2,1) both; }
+h2 { animation: lightup 700ms cubic-bezier(.2,.7,.2,1) both; animation-delay: 80ms; }
+.anim { animation: lightup 850ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 120ms + 160ms); }
+@keyframes lightup { from { opacity: 0; transform: translateY(40px); filter: blur(14px) brightness(0.4); } to { opacity: 1; transform: translateY(0px); filter: blur(0px) brightness(1); } }
+/* Key numbers switch on with a brief overexposed flare that settles. */
+.ignite { animation: ignite 1000ms ease-out both; animation-delay: calc(var(--i) * 90ms + 260ms); }
+@keyframes ignite { from { opacity: 0; filter: blur(14px) brightness(1.8); } 60% { opacity: 1; filter: blur(0px) brightness(1.5); } to { opacity: 1; filter: blur(0px) brightness(1); } }
+/* Dark callouts arrive, then gain a soft halo, like a lit panel. */
+.callout { box-shadow: 0 0 56px 0 rgba(124, 88, 230, 0.32); }
+.callout.anim { animation: lightup 650ms cubic-bezier(.2,.7,.2,1) both, halo 1400ms ease-out both; animation-delay: calc(var(--i) * 90ms + 160ms), calc(var(--i) * 90ms + 500ms); }
+@keyframes halo { from { box-shadow: 0 0 0 0 rgba(124, 88, 230, 0); } to { box-shadow: 0 0 56px 0 rgba(124, 88, 230, 0.32); } }
+/* Bars fill from the left inside a clipped track. */
+.track { overflow: hidden; display: flex; }
+.fill { display: flex; animation: wipe 900ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms + 300ms); }
+@keyframes wipe { from { transform: translateX(-700px); } to { transform: translateX(0px); } }
+/* Cover: a spotlight warms up behind the title, and one beam sweeps across. */
+.spot { background: radial-gradient(circle, rgba(124, 88, 230, 0.50), rgba(28, 21, 48, 0)); opacity: 1; animation: spot 1800ms ease-out both; }
+@keyframes spot { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+.beam { background: linear-gradient(90deg, rgba(200, 182, 247, 0), rgba(200, 182, 247, 0.22), rgba(200, 182, 247, 0)); opacity: 0; animation: beam 1900ms ease-in-out both; animation-delay: 350ms; }
+@keyframes beam { from { opacity: 0; transform: translateX(0px); } 30% { opacity: 1; } to { opacity: 0; transform: translateX(1640px); } }
+
+/* Donuts spin in while their segments sweep round (the sweep is in each SVG). */
+.spin { animation: spin 1300ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 120ms + 200ms); }
+@keyframes spin { from { opacity: 0; transform: rotate(-140deg) scale(0.6); } to { opacity: 1; transform: rotate(0deg) scale(1); } }
+/* Downward bars pour in from the zero line. */
+.drop { animation: drop 1000ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 160ms + 400ms); }
+@keyframes drop { from { transform: translateY(-340px); } to { transform: translateY(0px); } }
+.legend { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.sw { width: 28px; height: 28px; border-radius: 6px; flex: 0 0 28px; }
+.legend p { font-size: 28px; }
+.mini { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.mini p.who { width: 130px; font-size: 26px; }
+.mini p.val { width: 90px; font-size: 26px; font-weight: 600; text-align: right; }
+
+html, body { margin:0; height:100%; background:#0E0A1A; overflow:hidden; }
+#stage { position:absolute; left:50%; top:50%; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; }
+#stage > section { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; }
+#stage > section:not(.active) { display:none !important; }
+#stage > section.active { animation: slidein 450ms ease-out both; }
+@keyframes slidein { from { opacity:0; } to { opacity:1; } }
+#nav { position:fixed; right:18px; top:14px; opacity:0.35; transition:opacity 200ms; font:14px Inter, Arial, sans-serif; color:#A99FC4; user-select:none; }
+#nav button { background:#2A2245; color:#F2EEF8; border:0; border-radius:8px; padding:8px 14px; margin-left:6px; cursor:pointer; font:inherit; }
+#nav:hover { opacity:1; }
+#bar { position:fixed; left:0; bottom:0; height:4px; background:#7C58E6; transition:width 300ms; }
+</style></head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade" style="padding:128px; display:flex; flex-direction:column; justify-content:space-between;">
+<div class="spot" style="position:absolute; left:128px; top:180px; width:1400px; height:760px;"></div>
+<div class="beam" style="position:absolute; left:0px; top:0px; width:280px; height:1080px;"></div>
+<p class="eyebrow">Strategy &amp; product case study · December 2026</p>
+<div>
+<h1 class="anim" style="--i:0; max-width:1500px;">Zepto loses ₹59 on every order.</h1>
+<p class="lead anim" style="--i:2; margin-top:40px; max-width:1400px; font-size:40px;">More orders won’t fix that. This case sizes what will, puts the moves in order, and sets out how to test them.</p>
+</div>
+<p class="small">Akshat · Built on Zepto’s updated DRHP (June 2026) and public reporting to December 2026</p>
+
+</section>
+<section id="summary" data-transition="fade">
+<p class="eyebrow">The answer up front</p>
+<h2>Zepto can’t grow its way out of the loss. It has to make each order worth more.</h2>
+<div class="row" style="align-items:stretch;">
+<div class="card anim" style="--i:0;"><p class="tag">The problem</p><h3>−₹59.4 per order</h3><p>Adjusted EBITDA loss in Q4 FY26. About a year of cash left, and the IPO pushed to 2027 at roughly half its peak valuation.</p></div>
+<div class="card anim" style="--i:1;"><p class="tag">The finding</p><h3>Stores are near their ceiling</h3><p>My catchment guesstimate puts a store’s ceiling near 2,650 orders a day. Zepto already does 2,140. A full network closes only about ₹8.5 of the ₹59.4 gap.</p></div>
+<div class="card anim" style="--i:2;"><p class="tag">The recommendation</p><h3>Four moves, value first</h3><p>Gate new stores, hold discounts, grow ad yield and premium mix, and rebuild Club. The base case closes ₹36 (61%). Stretch closes all ₹59.</p></div>
+</div>
+<p class="foot">Q4 FY26 base. Lever sizes are my estimates; the assumptions are on slides 8, 11 and 13.</p>
+<p class="pg">2</p>
+
+</section>
+<section id="situation" class="tint" data-transition="fade">
+<p class="eyebrow">The situation</p>
+<h2>Revenue doubled in FY26. The loss grew anyway, and the market noticed.</h2>
+<div class="row" style="gap:24px;">
+<div class="card stat anim" style="--i:0; padding:36px 28px;"><p class="big ignite">2×</p><p class="cap">Operating revenue: ₹11,110 Cr in FY25 to ₹22,624 Cr in FY26</p></div>
+<div class="card stat anim" style="--i:1; padding:36px 28px;"><p class="big neg ignite">+26%</p><p class="cap">Net loss grew to ₹5,905 Cr in FY26</p></div>
+<div class="card stat anim" style="--i:2; padding:36px 28px;"><p class="big neg ignite">−36%</p><p class="cap">Valuation: $7B peak to about $4.5B in the pre-IPO round; listing pushed to 2027</p></div>
+<div class="card stat anim" style="--i:3; padding:36px 28px;"><p class="big neg ignite">~1 yr</p><p class="cap">Cash runway at FY26 burn, as of March 2026</p></div>
+</div>
+<div class="accentbar" style="margin-top:56px;"><p class="lead">Loss per order is improving: <b>−₹136 (FY25) → −₹78.8 (FY26) → −₹59.4 (Q4 FY26)</b>. But transacting users fell 3% quarter on quarter, and Blinkit is near breakeven.</p></div>
+<p class="foot">Sources: Zepto updated DRHP via Inc42 and Outlook Business; The Next Web and KuCoin (valuation, IPO timing).</p>
+<p class="pg">3</p>
+
+</section>
+<section id="mix" data-transition="fade">
+<p class="eyebrow">Market and revenue mix · FY26</p>
+<h2>Zepto wins a third of the orders. Ads are its fastest-growing rupee.</h2>
+<div class="row" style="gap:64px;">
+<div style="flex:1;"><h3 class="anim" style="--i:0; margin-bottom:28px;">Orders, top three platforms</h3>
+<div style="display:flex; align-items:center; gap:32px;"><div style="position:relative; width:360px; height:360px; flex:0 0 360px;"><div class="spin" style="--i:1; width:360px; height:360px;"><svg aria-label="Donut: share of FY26 orders. Blinkit 46.6%, Zepto 32.5%, Instamart 20.9%" width="360" height="360" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg"><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#E4DEEF" stroke-width="56"/><g transform="rotate(-90 180.0 180.0)"><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#D9622B" stroke-width="56" stroke-dasharray="380.4 816.8" stroke-dashoffset="0.0"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;380.4 816.8;380.4 816.8" keyTimes="0;0.001;0.374;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#5B32C7" stroke-width="56" stroke-dasharray="265.5 816.8" stroke-dashoffset="-380.4"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;265.5 816.8;265.5 816.8" keyTimes="0;0.373;0.634;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#B9AEDB" stroke-width="56" stroke-dasharray="170.9 816.8" stroke-dashoffset="-645.9"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;170.9 816.8;170.9 816.8" keyTimes="0;0.633;0.801;1" dur="1.4s" begin="0.3s"/></circle></g></svg></div><p style="position:absolute; left:0px; top:118px; width:360px; text-align:center; font-family:'Space Grotesk', Arial, sans-serif; font-size:64px; font-weight:600;">32.5%</p><p style="position:absolute; left:0px; top:200px; width:360px; text-align:center; font-size:24px; color:#4A4560;">of orders</p></div>
+<div><div class="legend anim" style="--i:2;"><div class="sw" style="background:#D9622B;"></div><p><b>Blinkit</b><br>917 M · 46.6%</p></div><div class="legend anim" style="--i:3;"><div class="sw" style="background:#5B32C7;"></div><p><b>Zepto</b><br>640 M · 32.5%</p></div><div class="legend anim" style="--i:4;"><div class="sw" style="background:#B9AEDB;"></div><p><b>Instamart</b><br>412 M · 20.9%</p></div></div></div></div>
+<div style="flex:1;"><h3 class="anim" style="--i:1; margin-bottom:28px;">Zepto’s revenue, ₹22,610 Cr</h3>
+<div style="display:flex; align-items:center; gap:32px;"><div style="position:relative; width:360px; height:360px; flex:0 0 360px;"><div class="spin" style="--i:2; width:360px; height:360px;"><svg aria-label="Donut: Zepto FY26 revenue. Goods 77.8%, other services 15.0%, advertising 7.2%" width="360" height="360" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg"><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#E4DEEF" stroke-width="56"/><g transform="rotate(-90 180.0 180.0)"><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#5B32C7" stroke-width="56" stroke-dasharray="635.4 816.8" stroke-dashoffset="0.0"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;635.4 816.8;635.4 816.8" keyTimes="0;0.001;0.623;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#9C7FE6" stroke-width="56" stroke-dasharray="122.3 816.8" stroke-dashoffset="-635.4"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;122.3 816.8;122.3 816.8" keyTimes="0;0.622;0.743;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#D9622B" stroke-width="56" stroke-dasharray="59.1 816.8" stroke-dashoffset="-757.7"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;59.1 816.8;59.1 816.8" keyTimes="0;0.742;0.801;1" dur="1.4s" begin="0.3s"/></circle></g></svg></div><p style="position:absolute; left:0px; top:118px; width:360px; text-align:center; font-family:'Space Grotesk', Arial, sans-serif; font-size:64px; font-weight:600;">7.2%</p><p style="position:absolute; left:0px; top:200px; width:360px; text-align:center; font-size:24px; color:#4A4560;">from ads</p></div>
+<div><div class="legend anim" style="--i:3;"><div class="sw" style="background:#5B32C7;"></div><p><b>Sale of goods</b><br>₹17,588 Cr · 77.8%</p></div><div class="legend anim" style="--i:4;"><div class="sw" style="background:#9C7FE6;"></div><p><b>Other services</b><br>₹3,386 Cr · 15.0%</p></div><div class="legend anim" style="--i:5;"><div class="sw" style="background:#D9622B;"></div><p><b>Advertising</b><br>₹1,636 Cr · 7.2%, +151%</p></div></div></div></div>
+</div>
+<p class="foot">Sources: Inkl (FY26 orders), Inc42 (goods vs services split, ad revenue). Other services = ₹5,022 Cr services minus ads.</p>
+<p class="pg">4</p>
+
+</section>
+<section id="problem" data-transition="fade">
+<p class="eyebrow">The problem statement</p>
+<div class="callout anim" style="--i:0; margin-bottom:56px;">
+<p style="font-size:44px; line-height:1.3; font-family:'Space Grotesk', Arial, sans-serif;">How does Zepto take adjusted EBITDA per order from <b>−₹59.4 to ₹0 within 18 months</b>, before it returns to the IPO market, without losing the customers who order most?</p>
+</div>
+<div class="row">
+<div class="card anim" style="--i:1;"><p class="tag">Cash constraint</p><p>About a year of runway. Any fix that needs new funding to work is too slow.</p></div>
+<div class="card anim" style="--i:2;"><p class="tag">Competition</p><p>Blinkit lost about ₹3 an order in FY26. Flipkart Minutes and Amazon Now are expanding. Customers can switch in one tap.</p></div>
+<div class="card anim" style="--i:3;"><p class="tag">Regulation</p><p>CCPA fined Zepto over dark patterns in August 2026, and food regulators suspended dark-store licences in Maharashtra and Uttar Pradesh.</p></div>
+</div>
+<p class="foot">Sources: INDmoney (peer loss per order), Business Standard (CCPA, FDA), Wikipedia (UP FSDA, Oct 2026).</p>
+<p class="pg">5</p>
+
+</section>
+<section id="peers" data-transition="fade">
+<p class="eyebrow">Benchmark · FY26</p>
+<h2>Zepto runs the busiest stores and earns the least per order.</h2>
+<div class="row" style="align-items:stretch;">
+<div class="card anim" style="--i:0; padding:32px 32px; background:#ECE7F6;"><p class="tag">Orders per store per day</p><div class="mini anim" style="--i:1;"><p class="who">Zepto</p><div class="track" style="width:200px;"><div class="fill"><div style="width:200px; height:32px; background:#5B32C7; border-radius:4px;"></div></div></div><p class="val">2,140</p></div><div class="mini anim" style="--i:2;"><p class="who">Blinkit</p><div class="track" style="width:200px;"><div class="fill"><div style="width:133px; height:32px; background:#D9622B; border-radius:4px;"></div></div></div><p class="val">1,425</p></div><div class="mini anim" style="--i:3;"><p class="who">Instamart</p><div class="track" style="width:200px;"><div class="fill"><div style="width:102px; height:32px; background:#B9AEDB; border-radius:4px;"></div></div></div><p class="val">1,093</p></div><p style="font-size:26px; margin-top:8px;"><b>Zepto: best</b></p></div>
+<div class="card anim" style="--i:1; padding:32px 32px; background:#ECE7F6;"><p class="tag">Value per order, NRV (₹)</p><div class="mini anim" style="--i:2;"><p class="who">Zepto</p><div class="track" style="width:200px;"><div class="fill"><div style="width:148px; height:32px; background:#5B32C7; border-radius:4px;"></div></div></div><p class="val">387</p></div><div class="mini anim" style="--i:3;"><p class="who">Blinkit</p><div class="track" style="width:200px;"><div class="fill"><div style="width:200px; height:32px; background:#D9622B; border-radius:4px;"></div></div></div><p class="val">≈523</p></div><div class="mini anim" style="--i:4;"><p class="who">Instamart</p><div class="track" style="width:200px;"><div class="fill"><div style="width:193px; height:32px; background:#B9AEDB; border-radius:4px;"></div></div></div><p class="val">≈503</p></div><p style="font-size:26px; margin-top:8px;"><b>Zepto: lowest, by 23–26%</b></p></div>
+<div class="card anim" style="--i:2; padding:32px 32px; background:#ECE7F6;"><p class="tag">Loss per order, adj. EBITDA (₹)</p><div class="mini anim" style="--i:3;"><p class="who">Zepto</p><div class="track" style="width:200px;"><div class="fill"><div style="width:185px; height:32px; background:#5B32C7; border-radius:4px;"></div></div></div><p class="val">−78.8</p></div><div class="mini anim" style="--i:4;"><p class="who">Blinkit</p><div class="track" style="width:200px;"><div class="fill"><div style="width:7px; height:32px; background:#D9622B; border-radius:4px;"></div></div></div><p class="val">−3.0</p></div><div class="mini anim" style="--i:5;"><p class="who">Instamart</p><div class="track" style="width:200px;"><div class="fill"><div style="width:200px; height:32px; background:#B9AEDB; border-radius:4px;"></div></div></div><p class="val">−85.2</p></div><p style="font-size:26px; margin-top:8px;"><b>Zepto: 26× Blinkit’s</b></p></div>
+</div>
+<p class="small anim" style="--i:4; margin-top:36px; max-width:1560px;">Correction from v1: Blinkit’s often-quoted ₹665–669 is gross order value. On a like-for-like NRV basis, DAM Capital puts Zepto 26% below Blinkit and 23% below Instamart; peer NRV here is derived from those gaps. Shorter bars are better in the third panel.</p>
+<p class="foot">Sources: Zepto UDRHP via Inc42, Business Today (DAM Capital), INDmoney, Brokerchooser. Q4 FY26 for orders per store.</p>
+<p class="pg">6</p>
+
+</section>
+<section id="perorder" class="tint" data-transition="fade">
+<p class="eyebrow">Per-order economics</p>
+<h2>Each order earns about ₹70 and costs about ₹129 to serve.</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<div class="card anim" style="--i:0; flex:0 0 520px;">
+<p class="tag">Earned per order, Q4 FY26</p>
+<p class="big pos ignite">≈ ₹70</p>
+<p>Gross profit: 18% of ₹387 NRV.</p>
+<p style="margin-top:28px;">Minus <b>−₹59.4</b> loss means about <b>₹129</b> of operating cost per order.</p>
+</div>
+<div style="flex:1;">
+<p style="font-size:24px; font-weight:600; letter-spacing:2px; text-transform:uppercase; color:#5B32C7; margin:0 0 24px;">Cost to serve, FY26 ÷ 640 M orders</p>
+<div style="display:flex; align-items:center; gap:40px;"><div style="position:relative; width:360px; height:360px; flex:0 0 360px;"><div class="spin" style="--i:1; width:360px; height:360px;"><svg aria-label="Donut: cost to serve per order. Delivery 35%, warehousing 26%, employees 22%, marketing 17%" width="360" height="360" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg"><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#E4DEEF" stroke-width="56"/><g transform="rotate(-90 180.0 180.0)"><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#5B32C7" stroke-width="56" stroke-dasharray="289.6 816.8" stroke-dashoffset="0.0"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;289.6 816.8;289.6 816.8" keyTimes="0;0.001;0.285;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#8E6BE0" stroke-width="56" stroke-dasharray="212.9 816.8" stroke-dashoffset="-289.6"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;212.9 816.8;212.9 816.8" keyTimes="0;0.284;0.493;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#C2B0F0" stroke-width="56" stroke-dasharray="176.8 816.8" stroke-dashoffset="-502.5"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;176.8 816.8;176.8 816.8" keyTimes="0;0.492;0.666;1" dur="1.4s" begin="0.3s"/></circle><circle cx="180.0" cy="180.0" r="130" fill="none" stroke="#D9622B" stroke-width="56" stroke-dasharray="137.5 816.8" stroke-dashoffset="-679.3"><animate attributeName="stroke-dasharray" values="0 816.8;0 816.8;137.5 816.8;137.5 816.8" keyTimes="0;0.665;0.801;1" dur="1.4s" begin="0.3s"/></circle></g></svg></div><p style="position:absolute; left:0px; top:118px; width:360px; text-align:center; font-family:'Space Grotesk', Arial, sans-serif; font-size:64px; font-weight:600;">₹129</p><p style="position:absolute; left:0px; top:200px; width:360px; text-align:center; font-size:24px; color:#4A4560;">per order</p></div>
+<div><div class="legend anim" style="--i:2;"><div class="sw" style="background:#5B32C7;"></div><p><b>Delivery</b> · ₹45.7 · 35%</p></div><div class="legend anim" style="--i:3;"><div class="sw" style="background:#8E6BE0;"></div><p><b>Warehousing</b> · ₹33.6 · 26%</p></div><div class="legend anim" style="--i:4;"><div class="sw" style="background:#C2B0F0;"></div><p><b>Employees</b> · ₹27.9 · 22%</p></div><div class="legend anim" style="--i:5;"><div class="sw" style="background:#D9622B;"></div><p><b>Marketing</b> · ₹21.7 · 17%</p></div></div></div>
+<p class="small" style="margin-top:24px;">The four lines add to ₹128.9, close to the ₹127.8 total cost per order Zepto reports. Delivery hasn’t fallen in two years (₹45.8 in FY25).</p>
+</div>
+</div>
+<p class="foot">Sources: Zepto UDRHP via Inc42, Outlook Business, Business Today, INDmoney. Per-order lines are my division of FY26 totals.</p>
+<p class="pg">7</p>
+
+</section>
+<section id="guess" data-transition="fade">
+<p class="eyebrow">Guesstimate</p>
+<h2>How many orders a day can one dark store win?</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<table class="anim" style="--i:0; font-size:28px; width:1080px;">
+<tr><th style="width:36%;">Step</th><th style="width:40%;">Assumption</th><th style="width:24%; text-align:right;">Result</th></tr>
+<tr><td>Catchment</td><td>2 km delivery radius</td><td style="text-align:right;">12.6 km²</td></tr>
+<tr><td>People</td><td>15,000 per km², dense urban wards</td><td style="text-align:right;">1.88 lakh</td></tr>
+<tr><td>Households</td><td>4 people each</td><td style="text-align:right;">47,000</td></tr>
+<tr><td>On quick commerce</td><td>40% of households</td><td style="text-align:right;">18,800</td></tr>
+<tr><td>Orders, all apps</td><td>2.5 a week per household</td><td style="text-align:right;">6,700 / day</td></tr>
+<tr class="hl"><td><b>Zepto’s orders</b></td><td>30% market share</td><td style="text-align:right;"><b>≈ 2,000 / day</b></td></tr>
+</table>
+<div style="flex:1; display:flex; flex-direction:column; gap:24px;">
+<div class="card anim" style="--i:1; background:#ECE7F6;"><p class="tag">Sanity check</p><p>Zepto reports <b>2,140</b> orders per store per day in Q4 FY26. The model lands within 6%.</p></div>
+<div class="callout anim" style="--i:2;"><p style="font-size:24px; letter-spacing:2px; text-transform:uppercase; color:#C8B6F7; font-weight:600; margin-bottom:12px;">Ceiling</p><p>At 45% adoption and a 35% share: <b>≈ 2,650</b> a day. Only about 24% headroom.</p></div>
+</div>
+</div>
+<p class="foot">All inputs are my assumptions, except Zepto’s reported 2,140 (Inc42, UDRHP). Density and share are the most sensitive.</p>
+<p class="pg">8</p>
+
+</section>
+<section id="volume" class="tint" data-transition="fade">
+<p class="eyebrow">The key insight</p>
+<h2>Volume closes only ~15% of the gap.</h2>
+<div class="row" style="align-items:stretch;">
+<div class="card anim" style="--i:0;"><p class="tag">Headroom is small</p><p class="big pos ignite" style="font-size:72px;">2,140 → 2,650</p><p>Orders per store per day, today versus the catchment ceiling. Fixed store cost is about ₹48 per order today. Spreading it over 2,650 orders saves <b>₹8.5–9 at most</b>.</p></div>
+<div class="card anim" style="--i:1;"><p class="tag">Expansion eats it</p><p class="big neg ignite" style="font-size:72px;">+750 stores</p><p>Planned over two years (+66%). If 375 open in year one at about 900 orders a day, the network average falls to <b>≈ 2,070</b>, and the throughput gain turns into a <b>₹1.7 loss</b> per order.</p></div>
+</div>
+<div class="callout anim" style="--i:2; margin-top:32px;"><p>v1 said breakeven needs about 3,000 orders per store per day. The catchment can’t supply that. <b>Value per order has to do the rest.</b></p></div>
+<p class="foot">Sources: Inc42 and Brokerchooser (OPD), Business Today (store plan). Fixed cost: FY26 warehousing + staff ÷ orders, scaled to Q4 throughput.</p>
+<p class="pg">9</p>
+
+</section>
+<section id="tree" data-transition="fade">
+<p class="eyebrow">Issue tree</p>
+<h2>Three ways to make an order profitable, and eight levers under them.</h2>
+<div class="callout anim" style="--i:0; text-align:center; margin-bottom:32px; padding:24px 40px;"><p style="font-size:36px; font-family:'Space Grotesk', Arial, sans-serif;">Adjusted EBITDA per order: <b>−₹59.4 → ₹0</b></p></div>
+<div class="row" style="align-items:stretch;">
+<div class="card anim" style="--i:1;"><p class="tag">1 · Earn more per order</p><ul style="font-size:28px; line-height:1.5; color:#4A4560; margin:0; padding-left:32px;"><li>Ad yield per order</li><li>Private label and premium (Select) mix</li><li>Free-delivery threshold and fees</li></ul></div>
+<div class="card anim" style="--i:2;"><p class="tag">2 · Give away less</p><ul style="font-size:28px; line-height:1.5; color:#4A4560; margin:0; padding-left:32px;"><li>Platform-funded discounts</li><li>Acquisition marketing</li><li>Membership cashback design</li></ul></div>
+<div class="card anim" style="--i:3;"><p class="tag">3 · Spend less to serve</p><ul style="font-size:28px; line-height:1.5; color:#4A4560; margin:0; padding-left:32px;"><li>Rider batching</li><li>Store throughput (capped, slide 9)</li></ul></div>
+</div>
+<p class="foot">Mutually exclusive branches: revenue per order, give-aways per order, cost to serve per order.</p>
+<p class="pg">10</p>
+
+</section>
+<section id="bridge" data-transition="fade">
+<p class="eyebrow">Lever sizing · ₹ per order</p>
+<h2>The base case closes 61% of the gap. Stretch closes all of it.</h2>
+<div style="display:flex; gap:40px; align-items:center; margin:-16px 0 24px;">
+<div style="display:flex; align-items:center; gap:12px;"><div style="width:28px; height:28px; background:#5B32C7; border-radius:4px;"></div><p class="small">Base case</p></div>
+<div style="display:flex; align-items:center; gap:12px;"><div style="width:28px; height:28px; background:#9C7FE6; border-radius:4px;"></div><p class="small">Extra in stretch case</p></div>
+<p class="small" style="margin-left:auto; width:220px; text-align:right;">base / stretch</p>
+</div>
+<div class="anim" style="--i:0; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Discounts 19% → 15% of MRP</p><div class="track" style="width:680px;"><div class="fill"><div style="width:462px; height:36px; background:#5B32C7;"></div><div style="width:187px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">8.4 / 11.8</p></div>
+<div class="anim" style="--i:1; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Ad yield +31% / +50%</p><div class="track" style="width:680px;"><div class="fill"><div style="width:374px; height:36px; background:#5B32C7;"></div><div style="width:231px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">6.8 / 11.0</p></div>
+<div class="anim" style="--i:2; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Marketing −25% / −40%</p><div class="track" style="width:680px;"><div class="fill"><div style="width:297px; height:36px; background:#5B32C7;"></div><div style="width:182px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">5.4 / 8.7</p></div>
+<div class="anim" style="--i:3; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Private label &amp; premium mix</p><div class="track" style="width:680px;"><div class="fill"><div style="width:187px; height:36px; background:#5B32C7;"></div><div style="width:281px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">3.4 / 8.5</p></div>
+<div class="anim" style="--i:4; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Store throughput, no expansion</p><div class="track" style="width:680px;"><div class="fill"><div style="width:336px; height:36px; background:#5B32C7;"></div><div style="width:132px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">6.1 / 8.5</p></div>
+<div class="anim" style="--i:5; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Free-delivery threshold ₹99 → ₹199</p><div class="track" style="width:680px;"><div class="fill"><div style="width:220px; height:36px; background:#5B32C7;"></div><div style="width:104px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">4.0 / 5.9</p></div>
+<div class="anim" style="--i:6; display:flex; align-items:center; gap:24px; margin-bottom:10px;"><p style="width:560px; font-size:28px;">Rider batching −5% / −10%</p><div class="track" style="width:680px;"><div class="fill"><div style="width:127px; height:36px; background:#5B32C7;"></div><div style="width:127px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">2.3 / 4.6</p></div>
+<div class="anim" style="--i:7; display:flex; align-items:center; gap:24px; margin-bottom:20px;"><p style="width:560px; font-size:28px;">Zepto Club, redesigned</p><div class="track" style="width:680px;"><div class="fill"><div style="width:110px; height:36px; background:#9C7FE6;"></div></div></div><p style="width:220px; text-align:right; font-size:28px;">0 / 2.0</p></div>
+<div class="anim" style="--i:8; display:flex; align-items:center; gap:24px; border-top:2px solid #1C1530; padding-top:16px;"><p style="width:560px; font-size:28px;"><b>Total recovered</b></p><p style="width:680px; font-size:28px;"><b>₹36.5 (61%) / ₹60.9 (103%)</b></p><p style="width:220px; text-align:right; font-size:28px;"><b>−₹22.9 / +₹1.5</b></p></div>
+<p class="foot">My estimates from a Q4 FY26 base; levers overlap, so treat totals as upper bounds. Assumptions in the speaker notes.</p>
+<p class="pg">11</p>
+
+</section>
+<section id="after" class="tint" data-transition="fade">
+<p class="eyebrow">Before and after · ₹ per order</p>
+<h2>From −₹59.4 today to roughly breakeven in the stretch case.</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<div style="flex:0 0 900px; display:flex; gap:60px; justify-content:center;">
+<div style="width:260px; display:flex; flex-direction:column; align-items:center;"><div style="height:60px; width:260px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;"></div><div style="height:4px; width:260px; background:#1C1530;"></div><div style="height:310px; width:260px; overflow:hidden; display:flex; flex-direction:column; align-items:center;"><div class="drop" style="--i:0; width:160px; height:297px; background:#D9622B; border-radius:0 0 6px 6px;"></div></div><p class="anim" style="--i:0; font-family:'Space Grotesk', Arial, sans-serif; font-size:48px; font-weight:600; color:#B4471A; margin-top:8px;">−₹59.4</p><p class="anim" style="--i:0; font-size:26px; color:#4A4560; text-align:center;">Today, Q4 FY26</p></div>
+<div style="width:260px; display:flex; flex-direction:column; align-items:center;"><div style="height:60px; width:260px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;"></div><div style="height:4px; width:260px; background:#1C1530;"></div><div style="height:310px; width:260px; overflow:hidden; display:flex; flex-direction:column; align-items:center;"><div class="drop" style="--i:1; width:160px; height:115px; background:#E9A47E; border-radius:0 0 6px 6px;"></div></div><p class="anim" style="--i:1; font-family:'Space Grotesk', Arial, sans-serif; font-size:48px; font-weight:600; color:#B4471A; margin-top:8px;">−₹22.9</p><p class="anim" style="--i:1; font-size:26px; color:#4A4560; text-align:center;">Base case</p></div>
+<div style="width:260px; display:flex; flex-direction:column; align-items:center;"><div style="height:60px; width:260px; display:flex; flex-direction:column; justify-content:flex-end; align-items:center;"><div class="anim" style="--i:2; width:160px; height:8px; background:#5B32C7; border-radius:6px 6px 0 0;"></div></div><div style="height:4px; width:260px; background:#1C1530;"></div><div style="height:310px; width:260px; overflow:hidden; display:flex; flex-direction:column; align-items:center;"></div><p class="anim" style="--i:2; font-family:'Space Grotesk', Arial, sans-serif; font-size:48px; font-weight:600; color:#5B32C7; margin-top:8px;">+₹1.5</p><p class="anim" style="--i:2; font-size:26px; color:#4A4560; text-align:center;">Stretch case</p></div>
+</div>
+<div class="card anim" style="--i:3;"><p class="tag">What the gap needs</p><ul style="font-size:28px; line-height:1.45; color:#4A4560; margin:0; padding-left:32px;"><li>Base: ₹36.5 recovered, loss down 61%</li><li>Stretch: ₹60.9 recovered, every lever at full strength</li><li>Blinkit’s FY26 benchmark: −₹3.0</li><li>Gate expansion, or ₹6–8 slips away</li></ul></div>
+</div>
+<p class="foot">My estimates from slide 11. Bars drawn to scale: 5 px per ₹.</p>
+<p class="pg">12</p>
+
+</section>
+<section id="club" class="tint" data-transition="fade">
+<p class="eyebrow">Deep dive · Zepto Club</p>
+<h2>Zepto Club, as launched, can lose money on its best customers.</h2>
+<div class="row" style="gap:48px; align-items:flex-start;">
+<div style="flex:0 0 860px;">
+<table class="anim" style="--i:0; font-size:28px;">
+<tr><th style="width:62%;">Per member, per month</th><th style="width:38%; text-align:right;">₹</th></tr>
+<tr><td>Membership fee</td><td style="text-align:right;">+99</td></tr>
+<tr><td>5% cashback × 8 orders × ₹450 basket</td><td style="text-align:right; color:#B4471A;">−180</td></tr>
+<tr class="hl"><td><b>Net if every Z-Coin is redeemed</b></td><td style="text-align:right; color:#B4471A;"><b>−81</b></td></tr>
+<tr><td>Net if half are redeemed</td><td style="text-align:right;">+9</td></tr>
+</table>
+<p class="small" style="margin-top:24px;">Club (₹99 a month, July 2026) is Zepto’s third subscription after Pass and Daily, which was discontinued in February 2026.</p>
+</div>
+<div class="card anim" style="--i:1;"><p class="tag">Redesign</p><ul style="font-size:28px; line-height:1.45; color:#4A4560; margin:0; padding-left:32px;"><li>Cap cashback at about ₹75 a month</li><li>Fund it with brands on sponsored products</li><li>Earn cashback only above ₹199</li><li>Opt-in only: CCPA flagged a pre-selected pass</li></ul></div>
+</div>
+<p class="foot">Sources: NewsBytes and Inc42 (Club terms), YourStory (Daily), Trade Brains (regulator). Orders, basket and redemption are my assumptions.</p>
+<p class="pg">13</p>
+
+</section>
+<section id="moves" class="dark" data-transition="fade">
+<p class="eyebrow">Recommendation</p>
+<h2 style="margin-bottom:28px;">Four moves, in this order.</h2>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+<div class="card anim" style="--i:0; padding:28px 36px;"><h3>1 · Gate expansion</h3><p style="font-size:26px;">Open a store only where the catchment model shows 1,800+ orders a day by month six. Densify existing clusters first.</p><p style="font-size:26px; color:#C8B6F7; margin-top:12px;"><b>Protects ₹6.1–8.5</b></p></div>
+<div class="card anim" style="--i:1; padding:28px 36px;"><h3>2 · Hold the value line</h3><p style="font-size:26px;">Keep discounts at 14–16% of MRP and the ₹199 threshold. Add a top-up nudge so small baskets grow instead of leaving.</p><p style="font-size:26px; color:#C8B6F7; margin-top:12px;"><b>₹12.4–17.7</b></p></div>
+<div class="card anim" style="--i:2; padding:28px 36px;"><h3>3 · Grow ad yield and mix</h3><p style="font-size:26px;">Sell more sponsored slots under a relevance cap. Push private label and Select into everyday baskets.</p><p style="font-size:26px; color:#C8B6F7; margin-top:12px;"><b>₹10.2–19.5</b></p></div>
+<div class="card anim" style="--i:3; padding:28px 36px;"><h3>4 · Run leaner, rebuild Club</h3><p style="font-size:26px;">Move marketing from acquisition to retention, batch riders, and relaunch Club with capped, brand-funded cashback.</p><p style="font-size:26px; color:#C8B6F7; margin-top:12px;"><b>₹7.7–15.3</b></p></div>
+</div>
+<p class="lead" style="margin-top:20px;">Together: <b>₹36 (base) to ₹61 (stretch)</b> per order, against a ₹59.4 gap.</p>
+<p class="foot">₹ figures per order, base to stretch, from slide 11.</p>
+<p class="pg">14</p>
+
+</section>
+<section id="tests" data-transition="fade">
+<p class="eyebrow">Execution · first 90 days</p>
+<h2>Test each move before scaling it.</h2>
+<table class="anim" style="--i:0; font-size:26px;">
+<tr><th style="width:34%;">Experiment</th><th style="width:20%;">Primary metric</th><th style="width:22%;">Guardrail</th><th style="width:24%;">Ship if</th></tr>
+<tr><td>Top-up nudge at ₹199: progress bar and one-tap add-on</td><td>NRV per order</td><td>Checkout conversion, cancellations</td><td>+₹25 NRV, conversion down under 2%</td></tr>
+<tr><td>Ad density: 1 vs 2 sponsored slots per screen</td><td>Ad ₹ per order</td><td>Add-to-cart, search success</td><td>+20% ads, add-to-cart down under 1%</td></tr>
+<tr><td>Club v2: capped, brand-funded cashback vs v1</td><td>Contribution per member</td><td>30-day retention</td><td>Contribution up, retention within 2 pts</td></tr>
+<tr><td>Discount level: 14% vs 16% of MRP, by cluster</td><td>Contribution per order</td><td>Orders per user</td><td>Margin gained beats orders lost</td></tr>
+</table>
+<p class="small" style="margin-top:32px;">Method: geo-cluster A/B tests, at least two full weeks each, sized for 80% power at 5% significance from observed baselines.</p>
+<p class="foot">Thresholds are my starting proposals; set the final ones from baseline variance.</p>
+<p class="pg">15</p>
+
+</section>
+<section id="risks" class="tint" data-transition="fade">
+<p class="eyebrow">Risks and guardrails</p>
+<h2>What could break the plan.</h2>
+<table class="anim" style="--i:0; font-size:26px;">
+<tr><th style="width:30%;">Risk</th><th style="width:34%;">Why it’s real</th><th style="width:36%;">Mitigation</th></tr>
+<tr><td>Small-basket users switch apps</td><td>Value is Zepto’s positioning; Flipkart Minutes and Amazon Now are expanding</td><td>Keep ₹99 free delivery for Club members; track share by cluster</td></tr>
+<tr><td>Regulators act on fees and dark patterns</td><td>CCPA fined Zepto in August 2026</td><td>Club opt-in only; show every fee before checkout</td></tr>
+<tr><td>Ads crowd out search</td><td>Ad revenue grew 151% in FY26</td><td>Density cap and a relevance floor per screen</td></tr>
+<tr><td>Rider pay rules raise delivery cost</td><td>Delivery cost has stayed near ₹45.7 for two years</td><td>Bank batching gains before any payout changes</td></tr>
+<tr><td>Licence suspensions idle stores</td><td>Food regulators suspended Zepto stores in 2026</td><td>Expiry and hygiene audits in every store</td></tr>
+</table>
+<p class="foot">Sources: Business Standard (CCPA, FDA), Inc42 (ads, delivery cost), Trade Brains (payout risk).</p>
+<p class="pg">16</p>
+
+</section>
+<section id="v1v2" data-transition="fade">
+<p class="eyebrow">What changed</p>
+<h2>Version 1 against version 2.</h2>
+<table class="anim" style="--i:0; font-size:26px;">
+<tr><th style="width:20%;">Dimension</th><th style="width:36%;">v1</th><th style="width:44%;">v2 (this deck)</th></tr>
+<tr><td>Problem</td><td>Make each order worth more</td><td>−₹59.4 to ₹0 in 18 months, under 3 constraints</td></tr>
+<tr><td>Evidence</td><td>FY26 financials</td><td>Plus cost stack, store guesstimate, Club math</td></tr>
+<tr class="hl"><td>Gap closed</td><td>46% (₹27.5)</td><td>61% base, 103% stretch</td></tr>
+<tr><td>Volume view</td><td>Breakeven at ~3,000 orders a day</td><td>Ceiling ~2,650; volume closes ~15%</td></tr>
+<tr><td>Peer basket</td><td>Blinkit ₹665 (gross)</td><td>≈ ₹523, like-for-like NRV</td></tr>
+<tr class="hl"><td>Answer</td><td>Nudge, reorder, win-back</td><td>Four sequenced moves, incl. gating expansion</td></tr>
+</table>
+<p class="foot">v1’s product ideas are kept inside move 2.</p>
+<p class="pg">17</p>
+
+</section>
+<section id="limits" data-transition="fade">
+<p class="eyebrow">Limits of this analysis</p>
+<h2>Built on public data. Here’s what I’d check first with internal data.</h2>
+<div class="row" style="align-items:stretch;">
+<div class="card anim" style="--i:0; background:#ECE7F6;"><p class="tag">What this can’t see</p><ul style="font-size:28px; line-height:1.45; color:#4A4560; margin:0; padding-left:32px;"><li>Levers overlap, so totals are upper bounds</li><li>The base is Q4 FY26; later quarters aren’t public</li><li>Peer figures mix GOV and NRV definitions</li><li>Store P&amp;L by store age isn’t disclosed</li></ul></div>
+<div class="card anim" style="--i:1; background:#ECE7F6;"><p class="tag">What I’d ask for on day one</p><ul style="font-size:28px; line-height:1.45; color:#4A4560; margin:0; padding-left:32px;"><li>Order-value distribution: is 25–30% really in ₹99–199?</li><li>Share of discounts funded by brands</li><li>Club redemption rate and orders per member</li><li>Orders per day by store age and city</li></ul></div>
+</div>
+<p class="foot">Each of these maps to one assumption on slides 8, 11 or 13.</p>
+<p class="pg">18</p>
+
+</section>
+<section id="sources" data-transition="fade">
+<p class="eyebrow">Sources</p>
+<h2>Where the numbers come from.</h2>
+<div class="row" style="gap:64px;">
+<div style="flex:1;">
+<p class="small" style="margin-bottom:16px;"><b>Zepto updated DRHP, June 2026, as reported by:</b></p>
+<p class="small">Inc42: FY26 results; unit economics; revenue engine; retention play; “Battle Beyond Speed”</p>
+<p class="small" style="margin-top:12px;">Outlook Business: FY26 results; IPO deferral; breakeven goals</p>
+<p class="small" style="margin-top:12px;">Business Today: IPO coverage; DAM Capital peer comparison</p>
+<p class="small" style="margin-top:12px;">INDmoney: DRHP analysis; peer loss per order</p>
+<p class="small" style="margin-top:12px;">Brokerchooser: NRV per order, orders per store</p>
+</div>
+<div style="flex:1;">
+<p class="small" style="margin-bottom:16px;"><b>Other reporting:</b></p>
+<p class="small">The Next Web and KuCoin: IPO shelved, valuation</p>
+<p class="small" style="margin-top:12px;">NewsBytes, Inc42: Zepto Club terms (July 2026)</p>
+<p class="small" style="margin-top:12px;">Business Standard: CCPA fine, FDA licence actions</p>
+<p class="small" style="margin-top:12px;">Wikipedia: UP FSDA suspensions (October 2026)</p>
+<p class="small" style="margin-top:12px;">Trade Brains, Startup Talky: DRHP risk factors</p>
+<p class="small" style="margin-top:12px;">Inkl: orders per platform, FY26</p>
+</div>
+</div>
+<p class="foot">Guesstimate and lever sizes are my own estimates, shown with their assumptions.</p>
+<p class="pg">19</p>
+</section>
+</div>
+<div id="bar"></div>
+<div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">&larr;</button><button id="next" aria-label="Next slide">&rarr;</button><button id="fs" aria-label="Full screen">Full screen</button></div>
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(stage.children);
+  var i = 0;
+  function fit(){
+    var s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  function show(n){
+    i = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach(function(el, k){ el.classList.toggle('active', k === i); });
+    // restart the donut sweeps (SVG animations) for this slide
+    slides[i].querySelectorAll('svg').forEach(function(svg){ if (svg.setCurrentTime) { svg.setCurrentTime(0); } });
+    document.getElementById('count').textContent = (i+1) + ' / ' + slides.length;
+    document.getElementById('bar').style.width = ((i+1)/slides.length*100) + '%';
+    try { if (history.replaceState && location.protocol !== 'about:') history.replaceState(null, '', '#' + (i+1)); } catch (err) { /* preview frames block this; slide numbers just won't show in the address bar */ }
+  }
+  document.addEventListener('keydown', function(e){
+    if (['ArrowRight','PageDown',' ','Enter'].indexOf(e.key) > -1) { e.preventDefault(); show(i+1); }
+    if (['ArrowLeft','PageUp','Backspace'].indexOf(e.key) > -1) { e.preventDefault(); show(i-1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length-1);
+    if (e.key === 'f') toggleFs();
+  });
+  stage.addEventListener('click', function(){ show(i+1); });
+  document.getElementById('prev').onclick = function(){ show(i-1); };
+  document.getElementById('next').onclick = function(){ show(i+1); };
+  function toggleFs(){ try { if (!document.fullscreenElement) { var r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function(){}); } else { document.exitFullscreen(); } } catch (err) {} }
+  document.getElementById('fs').onclick = toggleFs;
+  var touchX = null;
+  document.addEventListener('touchstart', function(e){ touchX = e.touches[0].clientX; });
+  document.addEventListener('touchend', function(e){ if (touchX === null) return; var d = e.changedTouches[0].clientX - touchX; if (Math.abs(d) > 40) show(i + (d < 0 ? 1 : -1)); touchX = null; });
+  window.addEventListener('resize', fit);
+  fit();
+  var start = 0; try { start = parseInt((location.hash || '#1').slice(1), 10) - 1; } catch (err) { start = 0; }
+  show(isNaN(start) ? 0 : start);
+})();
+</script>
+</body></html>
