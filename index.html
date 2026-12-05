@@ -163,7 +163,7 @@ html, body { margin:0; height:100%; background:#0E0A1A; overflow:hidden; }
 <div class="card anim" style="--i:1; padding:32px 32px; background:#ECE7F6;"><p class="tag">Value per order, NRV (₹)</p><div class="mini anim" style="--i:2;"><p class="who">Zepto</p><div class="track" style="width:200px;"><div class="fill"><div style="width:148px; height:32px; background:#5B32C7; border-radius:4px;"></div></div></div><p class="val">387</p></div><div class="mini anim" style="--i:3;"><p class="who">Blinkit</p><div class="track" style="width:200px;"><div class="fill"><div style="width:200px; height:32px; background:#D9622B; border-radius:4px;"></div></div></div><p class="val">≈523</p></div><div class="mini anim" style="--i:4;"><p class="who">Instamart</p><div class="track" style="width:200px;"><div class="fill"><div style="width:193px; height:32px; background:#B9AEDB; border-radius:4px;"></div></div></div><p class="val">≈503</p></div><p style="font-size:26px; margin-top:8px;"><b>Zepto: lowest, by 23–26%</b></p></div>
 <div class="card anim" style="--i:2; padding:32px 32px; background:#ECE7F6;"><p class="tag">Loss per order, adj. EBITDA (₹)</p><div class="mini anim" style="--i:3;"><p class="who">Zepto</p><div class="track" style="width:200px;"><div class="fill"><div style="width:185px; height:32px; background:#5B32C7; border-radius:4px;"></div></div></div><p class="val">−78.8</p></div><div class="mini anim" style="--i:4;"><p class="who">Blinkit</p><div class="track" style="width:200px;"><div class="fill"><div style="width:7px; height:32px; background:#D9622B; border-radius:4px;"></div></div></div><p class="val">−3.0</p></div><div class="mini anim" style="--i:5;"><p class="who">Instamart</p><div class="track" style="width:200px;"><div class="fill"><div style="width:200px; height:32px; background:#B9AEDB; border-radius:4px;"></div></div></div><p class="val">−85.2</p></div><p style="font-size:26px; margin-top:8px;"><b>Zepto: 26× Blinkit’s</b></p></div>
 </div>
-<p class="small anim" style="--i:4; margin-top:36px; max-width:1560px;">Correction from v1: Blinkit’s often-quoted ₹665–669 is gross order value. On a like-for-like NRV basis, DAM Capital puts Zepto 26% below Blinkit and 23% below Instamart; peer NRV here is derived from those gaps. Shorter bars are better in the third panel. Loss per order is full-year FY26 for all three; Zepto’s Q4 figure is −₹59.4.</p>
+<p class="small anim" style="--i:4; margin-top:36px; max-width:1560px;">Note: Blinkit’s often-quoted ₹665–669 is gross order value. On a like-for-like NRV basis, DAM Capital puts Zepto 26% below Blinkit and 23% below Instamart; peer NRV here is derived from those gaps. Shorter bars are better in the third panel. Loss per order is full-year FY26 for all three; Zepto’s Q4 figure is −₹59.4.</p>
 <p class="foot">Sources: Zepto UDRHP via Inc42; Outlook Business and Business Today (DAM Capital); INDmoney. Zepto NRV = ₹24,816 Cr ÷ 640.18 M orders. Q4 FY26 for orders per store.</p>
 <p class="pg">6</p>
 
@@ -370,22 +370,6 @@ html, body { margin:0; height:100%; background:#0E0A1A; overflow:hidden; }
 <p class="foot">Guesstimate and lever sizes are my own estimates, shown with their assumptions.</p>
 <p class="pg">18</p>
 </section>
-<section id="v1v2" data-transition="fade">
-<p class="eyebrow">Appendix · What changed</p>
-<h2>Version 1 against version 2.</h2>
-<table class="anim" style="--i:0; font-size:26px;">
-<tr><th style="width:20%;">Dimension</th><th style="width:36%;">v1</th><th style="width:44%;">v2 (this deck)</th></tr>
-<tr><td>Problem</td><td>Make each order worth more</td><td>−₹59.4 to ₹0 in 18 months, under 3 constraints</td></tr>
-<tr><td>Evidence</td><td>FY26 financials</td><td>Plus cost stack, store guesstimate, Club math</td></tr>
-<tr class="hl"><td>Gap closed</td><td>46% (₹27.5)</td><td>61% base, 103% stretch</td></tr>
-<tr><td>Volume view</td><td>Breakeven at ~3,000 orders a day</td><td>Ceiling ~2,650; volume closes ~15%</td></tr>
-<tr><td>Peer basket</td><td>Blinkit ₹665 (gross)</td><td>≈ ₹523, like-for-like NRV</td></tr>
-<tr class="hl"><td>Answer</td><td>Nudge, reorder, win-back</td><td>Four sequenced moves, incl. gating expansion</td></tr>
-</table>
-<p class="foot">v1’s product ideas are kept inside move 2.</p>
-<p class="pg">19</p>
-
-</section>
 </div>
 <div id="bar"></div>
 <div id="nav"><span id="count"></span><button id="prev" aria-label="Previous slide">&larr;</button><button id="next" aria-label="Next slide">&rarr;</button><button id="fs" aria-label="Full screen">Full screen</button></div>
@@ -414,7 +398,7 @@ html, body { margin:0; height:100%; background:#0E0A1A; overflow:hidden; }
     if (e.key === 'End') show(slides.length-1);
     if (e.key === 'f') toggleFs();
   });
-  stage.addEventListener('click', function(){ show(i+1); });
+  stage.addEventListener('click', function(e){ show(e.clientX < window.innerWidth/2 ? i-1 : i+1); });
   document.getElementById('prev').onclick = function(){ show(i-1); };
   document.getElementById('next').onclick = function(){ show(i+1); };
   function toggleFs(){ try { if (!document.fullscreenElement) { var r = document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function(){}); } else { document.exitFullscreen(); } } catch (err) {} }
