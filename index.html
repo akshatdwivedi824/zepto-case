@@ -41,6 +41,11 @@ p { font-size: 32px; line-height: 1.4; margin: 0; }
 table { font-size: 28px; color: #1C1530; width: 100%; }
 th { text-align: left; color: #5B32C7; }
 tr.hl { background: #ECE7F6; }
+table { border-collapse: collapse; }
+th, td { vertical-align: top; padding: 14px 20px 14px 0; }
+th { padding-bottom: 12px; border-bottom: 2px solid #1C1530; }
+tr + tr td { border-top: 1px solid #DCD5EA; }
+th:last-child, td:last-child { padding-right: 0; }
 /* Motion: "light coming on". Elements rise out of the dark, blurred and dim, then sharpen. */
 .eyebrow { animation: lightup 600ms cubic-bezier(.2,.7,.2,1) both; }
 h2 { animation: lightup 700ms cubic-bezier(.2,.7,.2,1) both; animation-delay: 80ms; }
@@ -313,8 +318,8 @@ html, body { margin:0; height:100%; background:#0E0A1A; overflow:hidden; }
 <tr><th style="width:34%;">Experiment</th><th style="width:20%;">Primary metric</th><th style="width:22%;">Guardrail</th><th style="width:24%;">Ship if</th></tr>
 <tr><td>Top-up nudge at ₹199: progress bar and one-tap add-on</td><td>NRV per order</td><td>Checkout conversion, cancellations</td><td>+₹25 NRV, conversion down under 2%</td></tr>
 <tr><td>Ad density: 1 vs 2 sponsored slots per screen</td><td>Ad ₹ per order</td><td>Add-to-cart, search success</td><td>+20% ads, add-to-cart down under 1%</td></tr>
-<tr><td>Club v2: capped, brand-funded cashback vs v1</td><td>Contribution per member</td><td>30-day retention</td><td>Contribution up, retention within 2 pts</td></tr>
-<tr><td>Discount level: 14% vs 16% of MRP, by cluster</td><td>Contribution per order</td><td>Orders per user</td><td>Margin gained beats orders lost</td></tr>
+<tr><td>Redesigned Club (capped, brand-funded cashback) vs current Club</td><td>Contribution per member</td><td>30-day retention</td><td>Contribution up, retention within 2 pts</td></tr>
+<tr><td>Discount level: 14% vs 16% of MRP, by cluster</td><td>Contribution per order</td><td>Orders per user</td><td>Contribution +₹3 per order, orders per user down under 3%</td></tr>
 </table>
 <p class="small" style="margin-top:32px;">Method: geo-cluster A/B tests, at least two full weeks each, sized for 80% power at 5% significance from observed baselines.</p>
 <p class="foot">Thresholds are my starting proposals; set the final ones from baseline variance.</p>
